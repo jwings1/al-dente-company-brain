@@ -1,0 +1,88 @@
+/* ============================================================================
+   Al Dente S.r.l. — Brand system (canonical, minimal edition)
+   Near-black surfaces, a single crimson accent, hairline borders and a subtle
+   multi-hue mesh (crimson · navy · semola gold). Restrained and premium.
+   Single source of truth for backend-served surfaces (UI + presentation);
+   keep the inlined styles in artifacts.py in sync.
+   ========================================================================== */
+
+:root {
+  /* Dark surfaces */
+  --ad-bg:        #131316;
+  --ad-bg-deep:   #0D0D0F;
+  --ad-panel:     #1A1A1D;
+  --ad-panel-2:   #222226;
+  --ad-hair:      #2A2A2E;   /* hairline border on dark */
+  --ad-text:      #ECEAE4;   /* warm white */
+  --ad-muted:     #9C9A91;   /* warm grey */
+  --ad-faint:     #6E6D67;
+
+  /* Accent + heritage hues (used sparingly) */
+  --ad-rosso:     #D81E2C;
+  --ad-rosso-lit: #EE3845;
+  --ad-grano:     #D8A53A;   /* semola gold — eyebrows, hairline keylines */
+  --ad-grano-lit: #ECC15E;
+  --ad-blu:       #1B3A66;   /* navy — mostly for the mesh */
+  --ad-cream:     #F4EFE4;   /* light surface */
+  --ad-panna:     #FBF8F1;   /* card on cream */
+  --ad-ink:       #1A1814;   /* ink on light */
+  --ad-muted-lt:  #74705F;   /* muted on light */
+  --ad-line-lt:   #E6DFD0;   /* hairline on light */
+
+  /* Graph node palette (slightly desaturated for near-black) */
+  --n-customer: #5B9BD1;
+  --n-product:  #D81E2C;
+  --n-material: #D8A53A;
+  --n-supplier: #7FA63A;
+  --n-document: #C9AE86;
+
+  --ad-serif: "Fraunces", "Playfair Display", Georgia, serif;
+  --ad-sans:  "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --ad-mono:  ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+/* ---- Subtle mesh backdrop + pasta-shape texture ------------------------- */
+.ad-mesh {
+  background-color: var(--ad-bg);
+  background-image:
+    url("/pasta-texture.svg"),
+    radial-gradient(900px 620px at 10% 4%,  rgba(216,30,44,.14),  transparent 58%),
+    radial-gradient(1000px 760px at 92% 0%, rgba(27,58,102,.42),  transparent 56%),
+    radial-gradient(820px 640px at 80% 96%, rgba(216,165,58,.08), transparent 55%),
+    radial-gradient(720px 620px at 24% 100%, rgba(216,30,44,.07), transparent 55%);
+  background-repeat: repeat, no-repeat, no-repeat, no-repeat, no-repeat;
+  background-size: 560px 560px, auto, auto, auto, auto;
+}
+
+/* ---- Wordmark ----------------------------------------------------------- */
+.ad-logo { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; }
+.ad-logo__eyebrow {
+  font: 600 9px/1 var(--ad-mono); letter-spacing: .26em;
+  text-transform: uppercase; color: var(--ad-faint);
+}
+.ad-logo__oval {
+  font-family: var(--ad-serif); font-style: italic; font-weight: 600;
+  font-size: 20px; color: #fff; background: var(--ad-rosso);
+  padding: 5px 19px; border-radius: 999px; line-height: 1; white-space: nowrap;
+}
+.ad-logo--sm .ad-logo__oval { font-size: 16px; padding: 4px 15px; }
+.ad-logo--lg .ad-logo__oval { font-size: 34px; padding: 8px 32px; }
+
+/* ---- Eyebrow label ------------------------------------------------------ */
+.ad-eyebrow {
+  font: 600 11px/1 var(--ad-mono); letter-spacing: .22em;
+  text-transform: uppercase; color: var(--ad-faint);
+}
+
+/* ---- Buttons ------------------------------------------------------------ */
+.ad-btn {
+  background: var(--ad-rosso); color: #fff; border: none; border-radius: 7px;
+  padding: 11px 20px; font: 600 14px/1 var(--ad-sans); cursor: pointer;
+  transition: background .15s ease;
+}
+.ad-btn:hover { background: var(--ad-rosso-lit); }
+.ad-btn:disabled { opacity: .45; cursor: default; }
+.ad-btn--ghost {
+  background: transparent; color: var(--ad-text); border: 1px solid var(--ad-hair);
+}
+.ad-btn--ghost:hover { border-color: var(--ad-faint); background: rgba(255,255,255,.03); }

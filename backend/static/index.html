@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Al Dente · Company Brain</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/brand.css">
+  <script src="https://unpkg.com/three@0.149.0/build/three.min.js"></script>
+  <script src="https://unpkg.com/three-spritetext@1.8.2/dist/three-spritetext.min.js"></script>
+  <script src="https://unpkg.com/3d-force-graph@1.73.4/dist/3d-force-graph.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0; color: var(--ad-text); font: 15px/1.6 var(--ad-sans);
+      display: flex; flex-direction: column; min-height: 100vh;
+    }
+    body.ad-mesh { background-attachment: fixed; }
+    a { color: var(--ad-text); }
+
+    header {
+      display: flex; align-items: center; gap: 16px;
+      padding: 16px 30px; border-bottom: 1px solid var(--ad-hair);
+    }
+    .brand-sub { font: 600 10px/1.4 var(--ad-mono); letter-spacing: .24em;
+      text-transform: uppercase; color: var(--ad-faint); }
+    nav { display: flex; gap: 4px; margin-left: auto; align-items: center; }
+    .tab {
+      background: transparent; color: var(--ad-muted); border: 1px solid transparent;
+      border-radius: 7px; padding: 8px 15px; font: 600 13px/1 var(--ad-sans); cursor: pointer;
+      transition: all .15s ease;
+    }
+    .tab:hover { color: var(--ad-text); }
+    .tab.active { color: var(--ad-text); background: var(--ad-panel); border-color: var(--ad-hair); }
+    .navlink { color: var(--ad-muted); text-decoration: none; font: 600 12px/1 var(--ad-mono);
+      letter-spacing: .12em; text-transform: uppercase; padding: 8px 12px; }
+    .navlink:hover { color: var(--ad-text); }
+
+    .ad-footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+      padding: 13px 30px; border-top: 1px solid var(--ad-hair);
+      font: 600 10px/1.5 var(--ad-mono); letter-spacing: .12em; text-transform: uppercase;
+      color: var(--ad-faint); }
+    .ad-footer b { color: var(--ad-muted); font-weight: 600; }
+    .ad-footer a { color: var(--ad-rosso); text-decoration: none; }
+    .ad-footer a:hover { color: var(--ad-rosso-lit); }
+
+    .view { display: none; flex: 1; }
+    .view.active { display: flex; }
+
+    /* ---- Ask view ---- */
+    #view-ask { flex-direction: column; align-items: center; }
+    .ask-wrap { width: 100%; max-width: 760px; padding: 8vh 24px 24px; }
+    .ask-hero { margin-bottom: 28px; }
+    .ask-hero .ad-eyebrow { display: inline-block; margin-bottom: 14px; }
+    .ask-hero h2 { font-family: var(--ad-serif); font-weight: 500; font-size: 38px;
+      line-height: 1.08; margin: 0 0 8px; color: var(--ad-text); letter-spacing: -.01em; }
+    .ask-hero h2 em { font-style: italic; color: var(--ad-rosso); }
+    .ask-hero p { margin: 0; color: var(--ad-muted); max-width: 56ch; }
+    form { display: flex; gap: 8px; }
+    textarea {
+      flex: 1; resize: vertical; min-height: 52px; max-height: 220px;
+      background: var(--ad-panel); color: var(--ad-text); border: 1px solid var(--ad-hair);
+      border-radius: 9px; padding: 13px 15px; font: inherit;
+    }
+    textarea::placeholder { color: var(--ad-faint); }
+    textarea:focus { outline: none; border-color: var(--ad-faint); }
+    button.go { align-self: flex-start; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+    .chip { background: transparent; color: var(--ad-muted); border: 1px solid var(--ad-hair);
+      border-radius: 999px; padding: 6px 12px; font-size: 12px; cursor: pointer; transition: all .15s ease; }
+    .chip:hover { color: var(--ad-text); border-color: var(--ad-faint); }
+    #result { margin-top: 30px; }
+    .meta { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+    .badge { font: 700 10px/1 var(--ad-mono); letter-spacing: .14em; text-transform: uppercase;
+      color: var(--ad-rosso); border: 1px solid var(--ad-hair); border-radius: 5px; padding: 5px 9px; }
+    .sources { color: var(--ad-faint); font: 12px/1.5 var(--ad-mono); }
+    .answer { background: var(--ad-panel); color: var(--ad-text); border: 1px solid var(--ad-hair);
+      border-radius: 11px; padding: 20px 22px; white-space: pre-wrap; word-wrap: break-word; }
+    .answer.html { padding: 0; overflow: hidden; }
+    .answer.html iframe { width: 100%; border: 0; display: block; background: #fff; }
+    .artifact { margin-top: 12px; } .artifact a { color: var(--ad-rosso); }
+    .hint { color: var(--ad-faint); font-size: 13px; }
+    .spinner { display: inline-block; width: 13px; height: 13px; border: 2px solid var(--ad-hair);
+      border-top-color: var(--ad-rosso); border-radius: 50%; animation: spin .7s linear infinite;
+      vertical-align: -2px; margin-right: 8px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    code { background: rgba(255,255,255,.04); border: 1px solid var(--ad-hair); border-radius: 4px;
+      padding: 1px 5px; font-family: var(--ad-mono); font-size: .92em; }
+
+    /* ---- Graph view ---- */
+    #view-graph { position: relative; overflow: hidden; }
+    #cy { flex: 1; width: 100%; height: 100%; min-width: 0; min-height: 0; }
+    .gzoom { position: absolute; bottom: 16px; right: 16px; z-index: 6; display: flex; flex-direction: column; gap: 6px; }
+    .gzoom button {
+      width: 44px; height: 44px; border-radius: 9px; cursor: pointer;
+      background: var(--ad-panel-2); color: var(--ad-text); border: 1px solid var(--ad-faint);
+      font: 600 22px/1 var(--ad-sans); backdrop-filter: blur(8px); box-shadow: 0 6px 20px rgba(0,0,0,.5);
+      transition: all .15s ease;
+    }
+    .gzoom button:hover { border-color: var(--ad-grano); color: var(--ad-grano-lit); }
+    .gzoom button.fit { font-size: 12.5px; font-weight: 700; }
+    .gpanel {
+      position: absolute; top: 16px; left: 16px; width: 230px; z-index: 5;
+      background: rgba(20,20,23,.86); border: 1px solid var(--ad-hair); border-radius: 11px;
+      padding: 16px; backdrop-filter: blur(8px);
+    }
+    .gpanel h3 { margin: 0 0 4px; font-family: var(--ad-serif); font-weight: 500; font-size: 16px; }
+    .gpanel .stat { color: var(--ad-faint); font: 11px/1.5 var(--ad-mono); margin-bottom: 13px; }
+    .gsearch { width: 100%; background: var(--ad-bg); color: var(--ad-text); border: 1px solid var(--ad-hair);
+      border-radius: 7px; padding: 8px 11px; font: inherit; font-size: 13px; margin-bottom: 12px; }
+    .gsearch:focus { outline: none; border-color: var(--ad-faint); }
+    .legend label { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ad-muted);
+      padding: 4px 0; cursor: pointer; user-select: none; }
+    .legend label:hover { color: var(--ad-text); }
+    .legend .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+    .legend .count { margin-left: auto; color: var(--ad-faint); font: 11px/1 var(--ad-mono); }
+    .ghint { color: var(--ad-faint); font-size: 11.5px; margin-top: 12px; line-height: 1.4; }
+    #ginfo {
+      position: absolute; bottom: 16px; left: 16px; max-width: 320px; z-index: 5; display: none;
+      background: rgba(20,20,23,.92); border: 1px solid var(--ad-hair); border-radius: 11px; padding: 16px;
+      backdrop-filter: blur(8px);
+    }
+    #ginfo .it { font: 700 10px/1 var(--ad-mono); text-transform: uppercase; letter-spacing: .14em; }
+    #ginfo h4 { margin: 7px 0 8px; font-family: var(--ad-serif); font-size: 16px; font-weight: 500; }
+    #ginfo .kv { color: var(--ad-muted); font-size: 13px; }
+    #ginfo .kv b { color: var(--ad-text); font-weight: 600; }
+    .gloading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--ad-faint); }
+  </style>
+</head>
+<body class="ad-mesh">
+  <header>
+    <span class="ad-logo ad-logo--sm">
+      <span class="ad-logo__eyebrow">Pastificio</span>
+      <span class="ad-logo__oval">Al&nbsp;Dente</span>
+    </span>
+    <span class="brand-sub">Company Brain</span>
+    <nav>
+      <button class="tab active" data-view="ask">Ask</button>
+      <button class="tab" data-view="graph">Graph</button>
+      <a class="navlink" href="/presentation" target="_blank" rel="noopener">Deck ↗</a>
+    </nav>
+  </header>
+
+  <!-- ASK -->
+  <section id="view-ask" class="view active">
+    <div class="ask-wrap">
+      <div class="ask-hero">
+        <span class="ad-eyebrow">Dal grano alla risposta</span>
+        <h2>Ask the <em>company brain</em>.</h2>
+        <p>Customers, orders, production, suppliers, calls and the knowledge base — one question away.</p>
+      </div>
+      <form id="ask-form">
+        <textarea id="question" placeholder="e.g. How many open opportunities does Primato Supermercati S.p.A. (CUST-0132) have, and what is their total value?" autofocus></textarea>
+        <button class="ad-btn go" id="submit" type="submit">Ask</button>
+      </form>
+      <div class="chips" id="chips"></div>
+      <div id="result" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- GRAPH -->
+  <section id="view-graph" class="view">
+    <div class="gpanel">
+      <h3>Knowledge graph</h3>
+      <div class="stat" id="gstat">loading…</div>
+      <input class="gsearch" id="gsearch" placeholder="Search node…" />
+      <div class="legend" id="legend"></div>
+      <div class="ghint">Scroll to zoom · drag to rotate · right-drag to pan.<br>Click a node to focus its connections; click empty space to reset.</div>
+    </div>
+    <div id="ginfo"></div>
+    <div class="gzoom">
+      <button id="zin" title="Zoom in" aria-label="Zoom in">+</button>
+      <button id="zout" title="Zoom out" aria-label="Zoom out">−</button>
+      <button id="zfit" class="fit" title="Fit to view" aria-label="Fit to view">fit</button>
+    </div>
+    <div id="cy"></div>
+    <div class="gloading" id="gloading">Loading graph…</div>
+  </section>
+
+  <footer class="ad-footer">
+    <span>Al&nbsp;Dente S.r.l. · Company Brain</span>
+    <span>Built by <b>Lorenzo Germano</b> ·
+      <a href="https://lorenzogermano.pages.dev" target="_blank" rel="noopener">lorenzogermano.pages.dev</a></span>
+  </footer>
+
+  <script>
+    /* ===== Tabs ===== */
+    let graphInited = false;
+    document.querySelectorAll('.tab').forEach((t) => {
+      t.onclick = () => {
+        document.querySelectorAll('.tab').forEach((x) => x.classList.remove('active'));
+        document.querySelectorAll('.view').forEach((x) => x.classList.remove('active'));
+        t.classList.add('active');
+        document.getElementById('view-' + t.dataset.view).classList.add('active');
+        if (t.dataset.view === 'graph' && !graphInited) { graphInited = true; initGraph(); }
+      };
+    });
+
+    /* ===== Ask ===== */
+    const SAMPLES = [
+      "How many open opportunities does Primato Supermercati S.p.A. (CUST-0132) have, and what is their total value?",
+      "Is SKU PAS-PEN-500 below its minimum stock? Give the on-hand quantity.",
+      "In the last call with NordSpesa S.p.A. (CUST-0137), what was the complaint and which lot did it concern?",
+      "Which semolina does PAS-SPA-500 use, which supplier provides it, and is it below minimum stock?",
+      "Generate a 4-slide HTML deck for the rep visiting Primato Supermercati S.p.A. (CUST-0132).",
+    ];
+    const form = document.getElementById('ask-form');
+    const input = document.getElementById('question');
+    const submit = document.getElementById('submit');
+    const result = document.getElementById('result');
+    const chips = document.getElementById('chips');
+    SAMPLES.forEach((q) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'chip';
+      b.textContent = q.length > 58 ? q.slice(0, 55) + '…' : q;
+      b.title = q; b.onclick = () => { input.value = q; input.focus(); };
+      chips.appendChild(b);
+    });
+    const esc = (s) => String(s).replace(/[&<>"']/g, (c) => (
+      { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const looksLikeHtml = (s) => /<\/(div|section|table|html|body|h[1-6]|ul|ol|p)>/i.test(s) || /^<!doctype/i.test(s.trim());
+
+    function render(data) {
+      const sources = (data.sources || []).map((s) => `<code>${esc(s)}</code>`).join(' ');
+      const meta = `<div class="meta"><span class="badge">${esc(data.verticale || '—')}</span>
+        <span class="sources">${sources || 'no sources'}</span></div>`;
+      let body;
+      if (looksLikeHtml(data.answer || '')) {
+        body = `<div class="answer html"><iframe sandbox="allow-same-origin" srcdoc="${esc(data.answer)}"></iframe></div>`;
+      } else {
+        body = `<div class="answer">${esc(data.answer || '(empty answer)')}</div>`;
+      }
+      const artifact = data.artifact_url
+        ? `<p class="artifact">📎 <a href="${esc(data.artifact_url)}" target="_blank" rel="noopener">${esc(data.artifact_url)}</a></p>` : '';
+      result.innerHTML = meta + body + artifact;
+      const frame = result.querySelector('iframe');
+      if (frame) frame.onload = () => {
+        try { frame.style.height = Math.min(frame.contentDocument.body.scrollHeight + 24, 1400) + 'px'; }
+        catch (e) { frame.style.height = '600px'; }
+      };
+    }
+    async function ask(question) {
+      submit.disabled = true;
+      const t0 = performance.now();
+      result.innerHTML = '<p class="hint"><span class="spinner"></span>Thinking…</p>';
+      try {
+        const res = await fetch('/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ question }) });
+        const data = await res.json();
+        render(data);
+        result.insertAdjacentHTML('beforeend', `<p class="hint">Answered in ${((performance.now() - t0) / 1000).toFixed(1)}s</p>`);
+      } catch (err) { result.innerHTML = `<div class="answer">Request failed: ${esc(String(err))}</div>`; }
+      finally { submit.disabled = false; }
+    }
+    form.addEventListener('submit', (e) => { e.preventDefault(); const q = input.value.trim(); if (q) ask(q); });
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); } });
+
+    /* ===== Graph (3D force-directed) ===== */
+    const TYPE_COLORS = {
+      customer: '#5B9BD1', product: '#D81E2C', material: '#D8A53A',
+      supplier: '#7FA63A', document: '#C9AE86',
+    };
+    const EDGE_COLORS = {
+      orders: '#3a3a40', bom: '#43562f', supplied_by: '#6a5626', spec: '#54482f', complaint: '#7a242a',
+    };
+    const DIM_NODE = '#2A2A2E';
+    const DIM_LINK = 'rgba(120,120,128,0.05)';
+
+    let Graph = null;
+    let RAW = { nodes: [], links: [] };
+    const degree = {};
+    const hiddenTypes = new Set();
+    let highlightNodes = new Set();
+    let highlightLinks = new Set();
+    let selectedId = null;
+
+    const srcId = (l) => (typeof l.source === 'object' ? l.source.id : l.source);
+    const tgtId = (l) => (typeof l.target === 'object' ? l.target.id : l.target);
+    const trunc = (s, n) => (s && s.length > n ? s.slice(0, n - 1) + '…' : s);
+
+    async function initGraph() {
+      const loading = document.getElementById('gloading');
+      try {
+        const data = await (await fetch('/graph.json')).json();
+        RAW = {
+          nodes: data.elements.nodes.map((n) => ({ ...n.data })),
+          links: data.elements.edges.map((e) => ({ ...e.data })),
+        };
+        RAW.links.forEach((l) => {
+          degree[l.source] = (degree[l.source] || 0) + 1;
+          degree[l.target] = (degree[l.target] || 0) + 1;
+        });
+
+        buildLegend(data.stats);
+        document.getElementById('gstat').textContent =
+          `${data.stats.nodes} nodes · ${data.stats.edges} edges`;
+
+        Graph = ForceGraph3D({ controlType: 'orbit' })(document.getElementById('cy'))
+          .backgroundColor('#131316')
+          .nodeId('id')
+          .nodeVal((n) => 1.5 + Math.min((degree[n.id] || 0), 30) * 0.5)
+          .nodeRelSize(4)
+          .nodeColor(nodeColorFn)
+          .nodeOpacity(0.92)
+          .nodeLabel((n) => `<div style="font:600 12px Inter,sans-serif;color:#131316;background:#ECEAE4;
+              padding:4px 8px;border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,.5)">
+              ${esc(n.label)} <span style="opacity:.6">· ${esc(n.type)}</span></div>`)
+          .nodeThreeObjectExtend(true)
+          .nodeThreeObject((n) => {
+            const s = new SpriteText(trunc(n.label, 22));
+            s.color = (selectedId && !highlightNodes.has(n.id)) ? '#56544e' : '#ECEAE4';
+            s.textHeight = 4.5;
+            s.fontFace = 'Inter, sans-serif';
+            s.position.set(0, 9, 0);
+            s.material.depthWrite = false;
+            return s;
+          })
+          .linkColor(linkColorFn)
+          .linkWidth((l) => (highlightLinks.has(l) ? 1.6 : 0.4))
+          .linkOpacity(0.45)
+          .linkDirectionalParticles((l) => (highlightLinks.has(l) ? 3 : 0))
+          .linkDirectionalParticleWidth(1.4)
+          .onNodeClick(focusNode)
+          .onBackgroundClick(resetFocus)
+          .graphData(applyFilter());
+
+        Graph.d3Force('charge').strength(-120);
+        loading.remove();
+        window.addEventListener('resize', () => {
+          Graph.width(document.getElementById('cy').clientWidth);
+          Graph.height(document.getElementById('cy').clientHeight);
+        });
+
+        document.getElementById('zin').onclick = () => zoomBy(0.72);
+        document.getElementById('zout').onclick = () => zoomBy(1.38);
+        document.getElementById('zfit').onclick = () => { resetFocus(); Graph.zoomToFit(600, 60); };
+      } catch (err) {
+        loading.textContent = 'Failed to load graph: ' + err;
+      }
+    }
+
+    function nodeColorFn(n) {
+      if (selectedId && !highlightNodes.has(n.id)) return DIM_NODE;
+      return TYPE_COLORS[n.type] || '#888';
+    }
+    function linkColorFn(l) {
+      if (selectedId && !highlightLinks.has(l)) return DIM_LINK;
+      return EDGE_COLORS[l.type] || '#3a3a40';
+    }
+
+    function zoomBy(factor) {
+      if (!Graph) return;
+      const cam = Graph.camera();
+      const t = Graph.controls().target;       // orbit pivot
+      Graph.cameraPosition({
+        x: t.x + (cam.position.x - t.x) * factor,
+        y: t.y + (cam.position.y - t.y) * factor,
+        z: t.z + (cam.position.z - t.z) * factor,
+      }, undefined, 250);
+    }
+
+    function applyFilter() {
+      const nodes = RAW.nodes.filter((n) => !hiddenTypes.has(n.type)).map((n) => ({ ...n }));
+      const ids = new Set(nodes.map((n) => n.id));
+      const links = RAW.links
+        .filter((l) => ids.has(l.source) && ids.has(l.target))
+        .map((l) => ({ ...l }));
+      return { nodes, links };
+    }
+
+    function refreshStyles() {
+      Graph.nodeColor(nodeColorFn).linkColor(linkColorFn)
+        .linkWidth((l) => (highlightLinks.has(l) ? 1.6 : 0.4))
+        .linkDirectionalParticles((l) => (highlightLinks.has(l) ? 3 : 0))
+        .nodeThreeObject(Graph.nodeThreeObject());
+    }
+
+    function buildLegend(stats) {
+      const el = document.getElementById('legend');
+      el.innerHTML = '';
+      Object.keys(TYPE_COLORS).forEach((type) => {
+        const count = (stats.node_types || {})[type] || 0;
+        const row = document.createElement('label');
+        row.innerHTML = `<input type="checkbox" checked data-type="${type}">
+          <span class="dot" style="background:${TYPE_COLORS[type]}"></span>${type}
+          <span class="count">${count}</span>`;
+        row.querySelector('input').onchange = (ev) => {
+          ev.target.checked ? hiddenTypes.delete(type) : hiddenTypes.add(type);
+          resetFocus();
+          Graph.graphData(applyFilter());
+        };
+        el.appendChild(row);
+      });
+    }
+
+    function focusNode(node) {
+      highlightNodes = new Set([node.id]);
+      highlightLinks = new Set();
+      Graph.graphData().links.forEach((l) => {
+        if (srcId(l) === node.id || tgtId(l) === node.id) {
+          highlightLinks.add(l);
+          highlightNodes.add(srcId(l));
+          highlightNodes.add(tgtId(l));
+        }
+      });
+      selectedId = node.id;
+      refreshStyles();
+      const dist = 90;
+      const r = 1 + dist / Math.hypot(node.x || 1, node.y || 1, node.z || 1);
+      Graph.cameraPosition(
+        { x: (node.x || 0) * r, y: (node.y || 0) * r, z: (node.z || 0) * r },
+        node, 900,
+      );
+      showInfo(node);
+    }
+    function resetFocus() {
+      selectedId = null;
+      highlightNodes = new Set();
+      highlightLinks = new Set();
+      if (Graph) refreshStyles();
+      document.getElementById('ginfo').style.display = 'none';
+    }
+    function showInfo(d) {
+      const box = document.getElementById('ginfo');
+      const rows = [];
+      if (d.channel) rows.push(`<div class="kv">Channel: <b>${esc(d.channel)}</b></div>`);
+      if (d.city) rows.push(`<div class="kv">City: <b>${esc(d.city)}</b></div>`);
+      if (d.status) rows.push(`<div class="kv">Status: <b>${esc(d.status)}</b></div>`);
+      if (d.category) rows.push(`<div class="kv">Category: <b>${esc(d.category)}</b></div>`);
+      if (d.on_hand != null) rows.push(`<div class="kv">On hand: <b>${esc(d.on_hand)}</b></div>`);
+      if (d.below_min === true) rows.push(`<div class="kv">⚠ <b>below minimum stock</b></div>`);
+      rows.push(`<div class="kv">Connections: <b>${degree[d.id] || 0}</b></div>`);
+      box.innerHTML = `<div class="it" style="color:${TYPE_COLORS[d.type]}">${esc(d.type)}</div>
+        <h4>${esc(d.label)}</h4><div class="kv" style="margin-bottom:6px"><code>${esc(d.id)}</code></div>${rows.join('')}`;
+      box.style.display = 'block';
+    }
+
+    document.getElementById('gsearch').addEventListener('input', (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      if (!Graph || !q) { if (!q) resetFocus(); return; }
+      const match = Graph.graphData().nodes.find((n) =>
+        (n.label || '').toLowerCase().includes(q) || (n.id || '').toLowerCase().includes(q));
+      if (match) focusNode(match);
+    });
+  </script>
+</body>
+</html>

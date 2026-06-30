@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Al Dente · Company Brain — Technical Deck</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/brand.css">
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body { font-family: var(--ad-sans); color: var(--ad-text); overflow-x: hidden; }
+
+    .deck { height: 100vh; overflow-y: scroll; scroll-snap-type: y mandatory; scroll-behavior: smooth;
+      background-attachment: fixed; /* fixed mesh: content drifts over a static backdrop */ }
+    .slide {
+      min-height: 100vh; scroll-snap-align: start; position: relative;
+      display: flex; flex-direction: column; justify-content: center;
+      padding: 8vh 8vw; overflow: hidden;
+    }
+    /* hairline separators between sections */
+    .slide + .slide::before { content: ""; position: absolute; top: 0; left: 8vw; right: 8vw;
+      height: 1px; background: var(--ad-hair); }
+
+    .ad-eyebrow { display: block; margin-bottom: 18px; color: var(--ad-faint); }
+    h1 { font-family: var(--ad-serif); font-weight: 500; font-size: clamp(34px, 5.2vw, 70px);
+      line-height: 1.04; margin: 0 0 16px; letter-spacing: -.015em; }
+    h2 { font-family: var(--ad-serif); font-weight: 500; font-size: clamp(25px, 3.4vw, 42px);
+      line-height: 1.1; margin: 0 0 8px; letter-spacing: -.01em; }
+    .hl { color: var(--ad-rosso); }
+    .lede { font-size: clamp(15px, 1.35vw, 18px); max-width: 66ch; margin: 8px 0 0; color: var(--ad-muted); }
+    em { font-style: italic; color: var(--ad-rosso); }
+
+    /* understated lever label */
+    .lever { display:inline-flex; align-items:center; gap:8px; font:600 10px/1 var(--ad-mono);
+      letter-spacing:.18em; text-transform:uppercase; color:var(--ad-faint); margin-bottom:16px; }
+    .lever .d { width:6px; height:6px; border-radius:50%; background:var(--ad-rosso); }
+
+    .grid { display: grid; gap: 1px; margin-top: 22px; background: var(--ad-hair);
+      border: 1px solid var(--ad-hair); border-radius: 12px; overflow: hidden; }
+    .g4 { grid-template-columns: repeat(4, 1fr); } .g3 { grid-template-columns: repeat(3, 1fr); }
+    .g2 { grid-template-columns: repeat(2, 1fr); }
+    @media (max-width: 880px) { .g2,.g3,.g4 { grid-template-columns: 1fr; } }
+    .cell { background: rgba(20,20,23,.72); padding: 20px 22px; min-width: 0; }
+    .cell .tag { font: 600 10px/1 var(--ad-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ad-faint); }
+    .cell h3 { font-family: var(--ad-serif); font-weight: 500; font-size: 18px; margin: 9px 0 5px; color: var(--ad-text); }
+    .cell p { margin: 0; font-size: 13px; color: var(--ad-muted); line-height: 1.5; }
+
+    .split { display:grid; grid-template-columns: minmax(0,1.05fr) minmax(0,.95fr); gap: 36px; align-items: center; margin-top: 22px; }
+    .split > * { min-width: 0; }
+    @media (max-width: 880px) { .split { grid-template-columns: 1fr; gap: 24px; } }
+
+    .stats { display: flex; flex-wrap: wrap; gap: 48px; margin-top: 26px; }
+    .stat .num { font-family: var(--ad-serif); font-weight: 500; font-size: clamp(34px, 4vw, 52px); line-height: 1; color: var(--ad-text); }
+    .stat .num .u { color: var(--ad-rosso); }
+    .stat .lab { font: 600 11px/1.3 var(--ad-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ad-faint); margin-top: 9px; }
+
+    pre.code { background: var(--ad-panel); color: #D9D6CC; border: 1px solid var(--ad-hair); border-radius: 11px;
+      padding: 18px 20px; margin: 0; font: 12.5px/1.65 var(--ad-mono); overflow: auto; max-width: 100%; }
+    pre.code .c { color: var(--ad-faint); } pre.code .k { color: var(--ad-grano); }
+    pre.code .s { color: #C98B7E; } pre.code .f { color: #8FAE5E; }
+    .filebar { font:600 10px/1 var(--ad-mono); letter-spacing:.1em; color:var(--ad-faint);
+      margin-bottom: 9px; display:block; }
+
+    .bullets { margin: 18px 0 0; padding: 0; list-style: none; }
+    .bullets li { position: relative; padding: 9px 0 9px 20px; font-size: 14.5px; color: var(--ad-text);
+      border-top: 1px solid var(--ad-hair); }
+    .bullets li:first-child { border-top: none; }
+    .bullets li::before { content: ""; position: absolute; left: 0; top: 16px; width: 6px; height: 6px;
+      border-radius: 50%; background: var(--ad-rosso); }
+    .bullets code, .lede code, .cell code { background: rgba(255,255,255,.05); border: 1px solid var(--ad-hair);
+      border-radius: 4px; padding: 1px 5px; font-family: var(--ad-mono); font-size: .9em; }
+
+    .tbl { width: 100%; border-collapse: collapse; margin-top: 18px; font-size: 13.5px; max-width: 820px; }
+    .tbl th, .tbl td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--ad-hair); }
+    .tbl th { color: var(--ad-faint); font: 600 11px/1 var(--ad-mono); letter-spacing: .1em; text-transform: uppercase; }
+    .tbl td { color: var(--ad-muted); } .tbl td b { color: var(--ad-text); font-weight: 600; }
+    .tbl td .r { color: var(--ad-rosso); font-weight: 600; }
+
+    .cta { margin-top: 30px; display: flex; gap: 12px; flex-wrap: wrap; } .cta a { text-decoration: none; }
+    .credit { margin-top: 22px; font: 600 11px/1.5 var(--ad-mono); letter-spacing: .12em;
+      text-transform: uppercase; color: var(--ad-faint); }
+    .credit b { color: var(--ad-text); font-weight: 600; }
+    .credit a { color: var(--ad-rosso); text-decoration: none; }
+    .credit a:hover { color: var(--ad-rosso-lit); }
+
+    .nav { position: fixed; right: 18px; top: 50%; transform: translateY(-50%); z-index: 20; display: flex; flex-direction: column; gap: 11px; }
+    .nav button { width: 7px; height: 7px; border-radius: 50%; border: none; cursor: pointer; background: rgba(236,234,228,.22); padding: 0; transition: all .2s ease; }
+    .nav button.active { background: var(--ad-rosso); transform: scale(1.4); }
+    .pageno { position: fixed; left: 18px; bottom: 16px; z-index: 20; font: 600 11px/1 var(--ad-mono); letter-spacing: .14em; color: var(--ad-faint); }
+  </style>
+</head>
+<body>
+  <nav class="nav" id="nav"></nav>
+  <div class="pageno" id="pageno">01 / 11</div>
+
+  <main class="deck ad-mesh" id="deck">
+
+    <!-- 1 · Cover -->
+    <section class="slide">
+      <span class="ad-logo ad-logo--lg" style="align-items:flex-start; margin-bottom:30px">
+        <span class="ad-logo__eyebrow">Pastificio Italiano</span>
+        <span class="ad-logo__oval">Al&nbsp;Dente</span>
+      </span>
+      <span class="ad-eyebrow">Company Brain · Technical walkthrough</span>
+      <h1>How the Company Brain<br>was <em>engineered to win</em>.</h1>
+      <p class="lede">A single <code>POST /ask</code> agent over Al&nbsp;Dente's CRM, ERP, call logs and KB.
+        This deck walks the architecture and the specific decisions behind each scoring lever —
+        correctness, efficiency, latency — and the Level-2 jury surfaces.</p>
+    </section>
+
+    <!-- 2 · Thesis -->
+    <section class="slide">
+      <span class="ad-eyebrow">The strategy</span>
+      <h2>The evaluator is a machine.<br>Engineer for its <em>rubric</em>.</h2>
+      <p class="lede">One automated POST, one JSON read. We reverse-engineered the four levers it scores
+        and mapped every architectural choice to one of them — no decoration that doesn't move a number.</p>
+      <div class="grid g4">
+        <div class="cell"><div class="tag">Lever 01</div><h3>Correctness</h3><p>Right facts, computed deterministically; honest abstention on traps.</p></div>
+        <div class="cell"><div class="tag">Lever 02</div><h3>Efficiency</h3><p>Calls + bytes are metered per token. Targeted, filtered, capped.</p></div>
+        <div class="cell"><div class="tag">Lever 03</div><h3>Latency</h3><p>&lt; 30 s ceiling. We budget to 25 s with a forced finalize.</p></div>
+        <div class="cell"><div class="tag">Level 2</div><h3>Jury</h3><p>Working UI, knowledge graph, branded artifacts — one identity.</p></div>
+      </div>
+    </section>
+
+    <!-- 3 · Architecture -->
+    <section class="slide">
+      <span class="ad-eyebrow">System architecture</span>
+      <h2>One contract. A <em>tool-calling loop</em> behind it.</h2>
+      <div class="grid g4" style="margin-top:24px">
+        <div class="cell"><div class="tag">01 · HTTP</div><h3>FastAPI /ask</h3><p>Frozen schema, public, no auth, always HTTP 200.</p></div>
+        <div class="cell"><div class="tag">02 · Loop</div><h3>Agent · OpenAI SDK</h3><p>Regolo / Mistral, tool_choice=auto, temp 0.1.</p></div>
+        <div class="cell"><div class="tag">03 · Tools</div><h3>13 functions</h3><p>API callers, aggregators, transcript search, RAG, deck builder.</p></div>
+        <div class="cell"><div class="tag">04 · Data</div><h3>APIs + KB</h3><p>httpx w/ pagination · whole-doc retrieval over 35 docs → grounded JSON.</p></div>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="num">13</div><div class="lab">Agent tools</div></div>
+        <div class="stat"><div class="num">7</div><div class="lab">Max loop steps</div></div>
+        <div class="stat"><div class="num">25<span class="u">s</span></div><div class="lab">Internal timeout</div></div>
+        <div class="stat"><div class="num">200</div><div class="lab">Status, always</div></div>
+      </div>
+    </section>
+
+    <!-- 4 · Agent loop -->
+    <section class="slide">
+      <span class="lever"><span class="d"></span>Moves · Correctness + Latency</span>
+      <h2>The loop is <em>budgeted and self-terminating</em>.</h2>
+      <div class="split">
+        <div>
+          <p class="lede">A reasoning model left to ramble blows the latency cap and over-calls APIs. The
+            loop caps steps, watches a wall clock, and at 14 s forces one <em>tool-free</em> turn — concluding
+            from data already gathered. This is what makes trap questions land an honest "not available"
+            instead of a timeout.</p>
+          <ul class="bullets">
+            <li>Forced finalize → no infinite tool spirals</li>
+            <li>Handles empty <code>content</code> via <code>reasoning_content</code></li>
+            <li>JSON parse with regex fallback; never breaks the contract</li>
+          </ul>
+        </div>
+        <div>
+          <span class="filebar">agent/loop.py</span>
+<pre class="code"><span class="k">MAX_STEPS</span> = 7
+<span class="k">TIMEOUT_SEC</span> = 25
+<span class="k">FINALIZE_AFTER_SEC</span> = 14  <span class="c"># tool-free finish</span>
+
+<span class="k">for</span> step <span class="k">in</span> range(MAX_STEPS):
+    elapsed = time.monotonic() - start
+    <span class="k">if</span> elapsed &gt; TIMEOUT_SEC: <span class="k">break</span>
+    force_final = (elapsed &gt; FINALIZE_AFTER_SEC
+                   <span class="k">or</span> step == MAX_STEPS - 1)
+    <span class="c"># force_final: no tools, demand the</span>
+    <span class="c"># {answer, verticale} JSON object</span></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 · Pagination + arithmetic -->
+    <section class="slide">
+      <span class="lever"><span class="d"></span>Moves · Correctness</span>
+      <h2>Arithmetic in <em>Python</em>, never in the prompt.</h2>
+      <div class="split">
+        <div>
+          <p class="lede">The most common wrong answer in calibration: counting only page 1. Our client always
+            reads <code>pagination.total</code> and pages to the 200-row cap. Counts come from <code>total</code>
+            (no row download); totals are summed in code. The model reports a value we computed — it never adds.</p>
+          <ul class="bullets">
+            <li><code>count_records</code> — uses pagination.total, one cheap call</li>
+            <li><code>sum_field</code> — paginate all rows, sum in Python</li>
+            <li><code>count_calls</code> — scans the whole log, exact count</li>
+          </ul>
+        </div>
+        <div>
+          <span class="filebar">agent/api_client.py</span>
+<pre class="code"><span class="k">def</span> <span class="f">sum_field</span>(endpoint, field, params):
+    rows = api_list(endpoint, params,
+                    fetch_all=<span class="k">True</span>)[<span class="s">"data"</span>]
+    total = 0.0
+    <span class="k">for</span> row <span class="k">in</span> rows:
+        <span class="k">if</span> row.get(field) <span class="k">is not</span> <span class="k">None</span>:
+            total += float(row[field])
+    <span class="k">return</span> {<span class="s">"sum"</span>: total, <span class="s">"count"</span>: len(rows)}</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 · Efficiency -->
+    <section class="slide">
+      <span class="lever"><span class="d"></span>Moves · Efficiency</span>
+      <h2>Every API byte is <em>metered</em>. We spend few.</h2>
+      <p class="lede">Efficiency is scored server-side per token, so the cheapest correct path wins.</p>
+      <table class="tbl">
+        <tr><th>Temptation</th><th>What we do instead</th><th>Why</th></tr>
+        <tr><td>Download full transcripts</td><td><span class="r">search_call_transcripts</span> with a term</td><td>Hundreds of segments → a handful of snippets</td></tr>
+        <tr><td>List all customers, scan names</td><td><span class="r">find_customer</span> via the search filter</td><td>Server-side match; one small response</td></tr>
+        <tr><td>Pour raw rows into context</td><td><span class="r">_truncate</span> tool payloads (12k chars)</td><td>Protects context window &amp; latency</td></tr>
+        <tr><td>Guess filter param names</td><td>Use only documented exact-match filters</td><td>Unknown filters silently return everything</td></tr>
+      </table>
+    </section>
+
+    <!-- 7 · Honesty / traps -->
+    <section class="slide">
+      <span class="lever"><span class="d"></span>Moves · Correctness (traps)</span>
+      <h2>Honesty <em>beats hallucination</em> — by design.</h2>
+      <div class="split">
+        <div>
+          <p class="lede">Some questions are traps: a customer that doesn't exist, a margin nobody stores.
+            Inventing scores heavily negative; a specific "not available" scores full marks. So we verify
+            premises first and bound the search for absent metrics, then conclude on the finalize turn.</p>
+          <ul class="bullets">
+            <li><b>Premise check</b> — <code>find_customer</code> → <code>found=false</code> ⇒ "no customer named X in the CRM"</li>
+            <li><b>Bounded search</b> — 1–2 checks, then declare a metric absent</li>
+            <li><b>Authority rule</b> — official document outranks a phone-call figure</li>
+          </ul>
+        </div>
+        <div>
+          <span class="filebar">agent/tools.py · find_customer</span>
+<pre class="code"><span class="k">return</span> {
+  <span class="s">"found"</span>: bool(rows),
+  <span class="s">"count"</span>: len(rows),
+  <span class="s">"customers"</span>: [{<span class="s">"id"</span>: c[<span class="s">"id"</span>],
+      <span class="s">"company_name"</span>: c[<span class="s">"company_name"</span>],
+      <span class="s">"status"</span>: c[<span class="s">"status"</span>]} <span class="k">for</span> c <span class="k">in</span> rows],
+}
+<span class="c"># found=false is the trap signal —</span>
+<span class="c"># the prompt forbids inventing a status.</span></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8 · Verticale routing -->
+    <section class="slide">
+      <span class="lever"><span class="d"></span>Moves · Correctness (routing)</span>
+      <h2>Verticale = the <em>dominant source</em>, by evidence.</h2>
+      <div class="split">
+        <div>
+          <p class="lede">Multi-source chains touch CRM, ERP, calls and KB — but the label must be the source
+            the question is <em>about</em>. We weight every tool call, down-weight <code>crm/customers</code>
+            (usually just a premise check), and trust the model's semantic pick only when it actually used
+            that vertical. Otherwise: the heaviest-used source.</p>
+        </div>
+        <div>
+          <span class="filebar">agent/tools.py · infer_verticale</span>
+<pre class="code"><span class="c"># crm/customers is a premise check, not</span>
+<span class="c"># the heart of the answer → weight 0.4</span>
+used = {k <span class="k">for</span> k,v <span class="k">in</span> weights.items() <span class="k">if</span> v &gt; 0}
+<span class="k">if</span> llm_choice <span class="k">in</span> used:
+    <span class="k">return</span> llm_choice        <span class="c"># trust if used</span>
+<span class="k">return</span> max(weights, key=weights.get)
+                          <span class="c"># else argmax</span></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9 · RAG -->
+    <section class="slide">
+      <span class="lever"><span class="d"></span>Moves · Correctness (KB)</span>
+      <h2>RAG tuned to the corpus: <em>whole documents</em>.</h2>
+      <div class="split">
+        <div>
+          <p class="lede">35 small, near-identical spec sheets. Aggressive chunking splits shelf-life from
+            allergens and confuses near-duplicates. So we retrieve <em>whole documents</em> and resolve
+            precisely — a SKU maps by regex to its exact spec sheet; pricing intent pulls the wholesale
+            price list; keyword scoring fills the rest.</p>
+          <ul class="bullets">
+            <li>SKU regex <code>(PAS|RAW)-[A-Z]+-[A-Z0-9]+</code> → exact spec sheet</li>
+            <li>Price-intent regex → adds DOC-015 (listino)</li>
+            <li>No embeddings server: deterministic, instant, offline-safe</li>
+          </ul>
+        </div>
+        <div>
+          <span class="filebar">agent/kb.py · search</span>
+<pre class="code">skus = SKU_RE.findall(query)
+<span class="k">if</span> skus:                 <span class="c"># precise resolution</span>
+    <span class="k">for</span> doc <span class="k">in</span> docs:
+        <span class="k">if</span> doc.is_spec <span class="k">and</span> skus &amp; set(doc.skus):
+            add(doc)
+    <span class="k">if</span> price_intent:
+        add(price_list)     <span class="c"># DOC-015</span>
+<span class="c"># then keyword score for the remainder</span>
+<span class="k">return</span> whole_documents[:max_results]</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10 · Level 2 -->
+    <section class="slide">
+      <span class="lever"><span class="d"></span>Moves · Level-2 jury</span>
+      <h2>The surfaces humans grade: <em>graph, UI, artifacts</em>.</h2>
+      <div class="grid g3" style="margin-top:24px">
+        <div class="cell"><div class="tag">Knowledge graph</div><h3>Offline-compiled network</h3><p>build_graph.py crawls the APIs once into graph.json — 159 nodes, 751 edges. Live values are re-fetched at query time; the graph is a structural map, never a source for numbers.</p></div>
+        <div class="cell"><div class="tag">Artifacts</div><h3>Facts by code, polish by template</h3><p>The deck builder fetches real figures and renders a fixed template, so numbers can't be dropped by prose. HTML inline; binary files save to /files/ with an absolute URL.</p></div>
+        <div class="cell"><div class="tag">Identity</div><h3>One brand, every pixel</h3><p>A single brand.css drives the UI and this deck; the artifact template inlines the same tokens. Near-black · crimson · semola gold over a subtle mesh.</p></div>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="num">159</div><div class="lab">Graph nodes</div></div>
+        <div class="stat"><div class="num">751</div><div class="lab">Graph edges</div></div>
+        <div class="stat"><div class="num">35</div><div class="lab">KB documents</div></div>
+      </div>
+    </section>
+
+    <!-- 11 · Latency + close -->
+    <section class="slide">
+      <span class="ad-eyebrow">Latency budget · why it stays under 30 s</span>
+      <h2>Every millisecond is <em>accounted for</em>.</h2>
+      <table class="tbl">
+        <tr><th>Guardrail</th><th>Value</th><th>Effect</th></tr>
+        <tr><td>Hard internal timeout</td><td><b>25 s</b></td><td>Breaks the loop with 5 s of headroom</td></tr>
+        <tr><td>Forced finalize</td><td><b>14 s</b></td><td>One tool-free turn guarantees a conclusion</td></tr>
+        <tr><td>Max loop steps</td><td><b>7</b></td><td>Caps the worst-case tool fan-out</td></tr>
+        <tr><td>Tool payload cap</td><td><b>12k chars</b></td><td>Smaller prompts → faster decode</td></tr>
+        <tr><td>Sampling temperature</td><td><b>0.1</b></td><td>Stable, decisive tool selection</td></tr>
+      </table>
+      <span class="ad-logo" style="align-items:flex-start; margin-top:34px">
+        <span class="ad-logo__eyebrow">Pastificio Italiano</span>
+        <span class="ad-logo__oval">Al&nbsp;Dente</span>
+      </span>
+      <h1 style="font-size:clamp(26px,3.6vw,46px); margin-top:18px">Dal grano <em>alla risposta</em>.</h1>
+      <div class="cta">
+        <a class="ad-btn" href="/">Open the Ask UI</a>
+        <a class="ad-btn ad-btn--ghost" href="/">See the live graph</a>
+      </div>
+      <p class="credit">Built by <b>Lorenzo Germano</b> ·
+        <a href="https://lorenzogermano.pages.dev" target="_blank" rel="noopener">lorenzogermano.pages.dev</a></p>
+    </section>
+
+  </main>
+
+  <script>
+    const deck = document.getElementById('deck');
+    const slides = [...deck.querySelectorAll('.slide')];
+    const nav = document.getElementById('nav');
+    const pageno = document.getElementById('pageno');
+    const total = slides.length;
+
+    slides.forEach((s, i) => {
+      const b = document.createElement('button');
+      b.title = 'Slide ' + (i + 1);
+      b.onclick = () => slides[i].scrollIntoView();
+      nav.appendChild(b);
+    });
+    const dots = [...nav.children];
+
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) {
+          const i = slides.indexOf(e.target);
+          dots.forEach((d, j) => d.classList.toggle('active', j === i));
+          pageno.textContent = String(i + 1).padStart(2, '0') + ' / ' + String(total).padStart(2, '0');
+        }
+      });
+    }, { root: deck, threshold: 0.55 });
+    slides.forEach((s) => io.observe(s));
+
+    let idx = 0;
+    function go(d) { idx = Math.max(0, Math.min(total - 1, idx + d)); slides[idx].scrollIntoView(); }
+    deck.addEventListener('scroll', () => { idx = Math.round(deck.scrollTop / window.innerHeight); });
+    addEventListener('keydown', (e) => {
+      if (['ArrowDown', 'ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); go(1); }
+      if (['ArrowUp', 'ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); go(-1); }
+    });
+  </script>
+</body>
+</html>
